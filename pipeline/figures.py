@@ -7,7 +7,7 @@ never rests on colour alone. Baselines are dashed/dotted reference lines, heatma
 use a single-hue blue ramp, and data origin uses blue/grey tints with a legend.
 Chart text is a clean sans-serif.
 
-Usage:  python -m pipeline.figures          (writes paper/figures/*.pdf)
+Usage:  python -m pipeline.figures          (writes figures/*.pdf)
 """
 import matplotlib
 
@@ -20,7 +20,7 @@ from matplotlib.colors import LinearSegmentedColormap
 from pipeline.analyze import baselines, length_matrix, load_runs, matrix
 from pipeline.config import ROOT, TASK_BY_ID
 
-OUT = ROOT / "paper" / "figures"
+OUT = ROOT / "figures"
 INK, INK2, GRID, MUTED = "#1a1a1a", "#555555", "#e6e6e6", "#a0a0a0"
 ACCENT = "#1f4e8c"
 FAMILY_COLOR = {"ft": ACCENT, "llm": "#7a7a7a"}

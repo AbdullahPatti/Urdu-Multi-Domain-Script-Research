@@ -1,4 +1,5 @@
 """Stage 5 — write every number the paper prints into paper/tables/*.tex.
+(paper/ is kept locally by the authors and is not part of the public repository.)
 
 Nothing numeric is typed into main.tex by hand: in-text figures come from
 \\newcommand macros in tables/macros.tex, tables are \\input from this directory.
@@ -366,6 +367,11 @@ def pp(x):
     return f"{100 * x:.1f}"
 
 
+def span(lo, hi):
+    """A range as 'lo--hi', or a single value when both ends print the same."""
+    return lo if lo == hi else f"{lo}--{hi}"
+
+
 def value_table():
     """Every number quoted in the prose, as \\val{key}. Keys:
     TASK.MODEL.{SS,SSsd,ST,STsd,dS,WSD,WTD,posdT,harder,rob}; TASK.{maj,rand};
@@ -416,7 +422,7 @@ def value_table():
             for col, f in (("SS", "{:.3f}"), ("ST", "{:.3f}"), ("dS", None), ("rob", None)):
                 lo, hi = s[col].min(), s[col].max()
                 fm = (lambda x: pp(x)) if f is None else (lambda x, f=f: f.format(x))
-                v[f"range.{tid}.{fam}.{col}"] = f"{fm(lo)}--{fm(hi)}"
+                v[f"range.{tid}.{fam}.{col}"] = span(fm(lo), fm(hi))
     base = pd.read_csv(ANALYSIS / "baselines.csv")
     for r in base.itertuples():
         v[f"{r.task}.maj"], v[f"{r.task}.rand"] = f"{r.majority:.3f}", f"{r.random:.3f}"
@@ -428,10 +434,10 @@ def value_table():
     for tid, g in sens.groupby("task"):
         for fam in ("ft", "llm"):
             s = g[g.family == fam]
-            v[f"range.sens.{tid}.{fam}.SS"] = f"{s.SS.min():.3f}--{s.SS.max():.3f}"
-            v[f"range.sens.{tid}.{fam}.ST"] = f"{s.ST.min():.3f}--{s.ST.max():.3f}"
-            v[f"range.sens.{tid}.{fam}.dS"] = f"{pp(s.dS.min())}--{pp(s.dS.max())}"
-            v[f"range.sens.{tid}.{fam}.harder"] = f"{100 * s.harder_target.min():.0f}--{100 * s.harder_target.max():.0f}"
+            v[f"range.sens.{tid}.{fam}.SS"] = span(f"{s.SS.min():.3f}", f"{s.SS.max():.3f}")
+            v[f"range.sens.{tid}.{fam}.ST"] = span(f"{s.ST.min():.3f}", f"{s.ST.max():.3f}")
+            v[f"range.sens.{tid}.{fam}.dS"] = span(pp(s.dS.min()), pp(s.dS.max()))
+            v[f"range.sens.{tid}.{fam}.harder"] = span(f"{100 * s.harder_target.min():.0f}", f"{100 * s.harder_target.max():.0f}")
     ft = main[main.family == "ft"]
     v["all.ft.hardermaxnoPRB"] = f"{100 * max(ft[ft.task != 'R-P3'].harder_target.max(), sens[sens.family == 'ft'].harder_target.max()):.0f}"
     bt = pd.read_csv(ANALYSIS / "bootstrap_ft_vs_llm.csv")

@@ -10,7 +10,8 @@ reported per shift and per target domain, through worst cases, the share of
 shifts in which each drop is positive, and the share of "harder-target" shifts
 (dS > 0 but dT <= 0: the loss is explained by moving to a harder domain).
 
-Aggregates are computed per seed and reported as mean +/- SD across seeds.
+Aggregates are computed per seed and reported as mean +/- SD across seeds, except
+the worst-case drops WSD and WTD, which are maxima over the seed-averaged matrix.
 Degeneracy guard: %Rob is suppressed (dagger) when SS does not exceed the
 uniform-random baseline by DEGEN_MARGIN, or when %Rob >= 100.
 
@@ -131,7 +132,7 @@ def summarize(df, task, restrict=None):
     """Mean +/- SD over seeds of matrix_stats, per model. `restrict` = subset of domain sids."""
     out = []
     for (fam, model), g in df[df.task == task.tid].groupby(["family", "model"]):
-        per_seed = []
+        per_seed, mats = [], []
         for seed, gs in g.groupby("seed"):
             m = matrix(gs, task)
             if restrict:
@@ -139,12 +140,20 @@ def summarize(df, task, restrict=None):
             if m.isna().values.any():
                 continue
             per_seed.append(matrix_stats(m))
+            mats.append(m)
         if not per_seed:
             continue
         s = pd.DataFrame(per_seed)
         row = {"task": task.tid, "family": fam, "model": model, "n_seeds": len(s)}
         for c in s.columns:
             row[c], row[c + "_sd"] = s[c].mean(), s[c].std(ddof=1) if len(s) > 1 else 0.0
+        # Worst-case drops are maxima, and the mean of per-seed maxima can exceed the
+        # maximum of the seed-averaged matrix. WSD and WTD are therefore taken over the
+        # seed-averaged matrix, the one shown in the transfer-matrix figures and the
+        # per-target tables, so every reported worst case can be read off those figures.
+        mean_stats = matrix_stats(sum(mats) / len(mats))
+        for c in ("WSD", "WTD"):
+            row[c], row[c + "_sd"] = mean_stats[c], 0.0
         out.append(row)
     return pd.DataFrame(out)
 
