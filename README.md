@@ -2,7 +2,6 @@
 
 [![Dataset on Hugging Face](https://img.shields.io/badge/dataset-Hugging%20Face-1f4e8c)](https://huggingface.co/datasets/abdullaharoon/Urdu-Multi-Domain-Benchmark)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23053495-1f4e8c)](https://doi.org/10.5281/zenodo.23053495)
-[![Paper](https://img.shields.io/badge/paper-PDF-1f4e8c)](paper/main.pdf)
 
 **Muhammad Abdullah Haroon and Maryam Bashir**
 FAST School of Computing, National University of Computer and Emerging Sciences (FAST-NUCES), Lahore
@@ -82,15 +81,14 @@ Target Drop analysis, confidence intervals and error analysis are in the paper.
 
 | Path | Contents |
 |---|---|
-| `paper/` | LaTeX source, figures, generated tables and the compiled `main.pdf` |
+| `figures/` | every figure of the study (vector PDF), produced by `pipeline/figures.py` |
 | `pipeline/config.py` | domains, transfer matrices, excluded candidates and the reason for each |
 | `pipeline/build_splits.py` | builds the benchmark splits (deterministic) |
 | `pipeline/audit_synthetic.py`, `pipeline/audit_shortcuts.py` | generated-text and single-phrase shortcut audits |
 | `pipeline/run_finetune.py`, `pipeline/run_llm.py` | fine-tuning and few-shot LLM experiments |
 | `pipeline/analyze.py`, `pipeline/errors.py` | aggregates, bootstrap tests, error analysis |
-| `pipeline/make_tables.py`, `pipeline/figures.py` | every table, in-text number and figure of the paper |
+| `pipeline/make_tables.py`, `pipeline/figures.py` | every table, in-text number and figure of the study |
 | `pipeline/make_release.py`, `scripts/rebuild.py` | dataset release and rebuild of the four unlicensed sources |
-| `scripts/make_arxiv.py` | builds the arXiv source package |
 | `runs/` | predictions of every model, seed and shift (1,590 result cells) |
 | `analysis/` | aggregated results and audit tables |
 
@@ -106,15 +104,15 @@ pip install torch transformers bitsandbytes accelerate scikit-learn pandas matpl
 # 2. Run the experiments (Llama and Mistral are gated models on Hugging Face).
 python -m pipeline.run_finetune
 python -m pipeline.run_llm
-# 3. Regenerate every number, table and figure of the paper.
+# 3. Regenerate every number, table and figure.
 python -m pipeline.analyze
 python -m pipeline.errors
 python -m pipeline.audit_shortcuts
-python -m pipeline.make_tables --results
-python -m pipeline.figures
+python -m pipeline.make_tables --results   # LaTeX tables, written to paper/tables/ (local, not in this repository)
+python -m pipeline.figures                 # figures/*.pdf
 ```
 
-Every number in the paper is produced by these scripts; none is typed by hand. The reported run
+Every number in the study is produced by these scripts; none is typed by hand. The reported run
 used one NVIDIA RTX A4000 (16 GB): about 3 GPU-hours of fine-tuning and 4 GPU-hours of LLM
 inference. Results are resumable: finished cells in `runs/` are skipped.
 

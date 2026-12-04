@@ -40,15 +40,10 @@ runs/*/N-FN/**/*FN-C*
 runs/*/N-FN/**/*FN-D*
 runs/*/N-SA/**/*SA-C*
 
-# LaTeX build intermediates
-paper/*.aux
-paper/*.bbl
-paper/*.blg
-paper/*.out
-paper/*.log
-paper/*.xdv
+# The paper (LaTeX source and PDF) is kept locally, not published in this repository
+/paper/
 
-# arXiv package (built by scripts/make_arxiv.py; uploaded to arXiv, not to git)
+# arXiv package (not in git)
 /arxiv_submission.zip
 comment.cut
 
